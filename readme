@@ -1,0 +1,36 @@
+# Finanzas Personales
+
+Aplicación web para administrar ingresos, egresos, categorías y presupuestos mensuales.
+Taller 4 – Desarrollo backend y frontend + DB + GitHub + Deploy.
+
+## Integrantes
+- Integrante 1 – Jacobo Paniagua
+- Integrante 2 – Braian Quintero
+- Integrante 3 – Elian Mendoza
+- Integrante 4 – Yeison Escobar
+- Integrante 5 – Andres Camilo Cordoba
+
+## Stack
+- Frontend: React (Vite) + Material UI + PWA
+- Backend: Node.js + Express
+- Base de datos: PostgreSQL
+- Despliegue: Vercel (frontend) y Render (backend)
+
+## Estructura del repositorio
+- backend/  → API REST
+- frontend/ → aplicación React
+
+## Flujo de trabajo (GitFlow)
+- main: versión estable / producción
+- develop: integración del trabajo del equipo
+- feature/*: una rama por tarea, se une a develop con Pull Request
+
+## Instalación local
+Se completa en los siguientes commits.
+
+## Variables de entorno
+Se completa en los siguientes commits.
+
+## Despliegue
+- Frontend (Vercel): pendiente
+- Backend (Render): pendiente
