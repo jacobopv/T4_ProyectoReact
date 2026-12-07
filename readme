@@ -52,9 +52,24 @@ npm test                     # pruebas automáticas (node:test + supertest)
 ```bash
 cd frontend
 npm install
-cp .env.example .env
-npm run dev                  # http://localhost:5173
+cp .env.example .env         # VITE_API_URL apunta a la API local
+npm run dev                  # http://localhost:5173  (el backend debe estar corriendo)
+npm test                     # pruebas de componentes y hooks (Vitest + Testing Library)
+npm run lint                 # ESLint
+npm run build                # build de producción en dist/
 ```
+
+Con el seed cargado se puede entrar con `demo@finanzas.app` / `Demo12345`.
+
+### Módulos del frontend (`frontend/src`)
+| Carpeta | Contenido |
+|---|---|
+| `app/` | Rutas (`App.jsx`): públicas (`/login`, `/register`) y privadas protegidas con JWT (`/dashboard`, `/transactions`, `/categories`, `/profile`) |
+| `features/auth` | Contexto de sesión (`AuthProvider`, `useAuth`), login, registro, perfil y guardas de rutas |
+| `features/transactions` | Listado con filtros, orden y paginación (`useTransactions`), formulario de ingreso/egreso |
+| `features/categories` | CRUD de categorías (`useCategories`) y presupuestos por mes con alertas (`useBudgets`) |
+| `features/dashboard` | KPIs del mes, dona de gastos, barras gasto vs. presupuesto y alertas (`useDashboard`) |
+| `shared/` | Cliente HTTP (`apiClient`), hooks genéricos (`useApi`, `useDebounce`), formato de moneda/fechas y componentes comunes |
 
 ## Variables de entorno
 
@@ -97,7 +112,7 @@ Errores: 400 (validación), 401 (sin token o token inválido), 404 (no existe o 
 ## Avances (commits)
 1. `chore(setup)`: inicialización, estructura Feature-Based, Material UI (tema claro/oscuro) y servidor Express con conexión a PostgreSQL.
 2. `feat(api)`: modelo relacional con Prisma (migraciones), CRUD de usuarios, categorías, transacciones y presupuestos, autenticación JWT y documentación Swagger.
-3. Pendiente: módulos frontend con Custom Hooks y dashboard.
+3. `feat(frontend)`: módulos de autenticación, movimientos, categorías/presupuestos y dashboard con Custom Hooks, vistas responsivas en Material UI, gráficos (MUI X Charts) y pruebas con Vitest.
 4. Pendiente: PWA, despliegue y paso a producción.
 
 ## Despliegue
