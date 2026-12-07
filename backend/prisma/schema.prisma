@@ -1,0 +1,97 @@
+// Modelo relacional de Finanzas Personales (Integrante 1).
+// Tablas: users, categories, transactions, budgets (integridad referencial con llaves foráneas).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Tipo de movimiento: ingreso o gasto. Lo usan categorías y transacciones.
+enum TransactionType {
+  INCOME
+  EXPENSE
+
+  @@map("transaction_type")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  name          String   @db.VarChar(100)
+  email         String   @unique @db.VarChar(150)
+  passwordHash  String   @map("password_hash") @db.VarChar(100)
+  /// Moneda preferida (código ISO 4217: COP, USD, EUR...)
+  currency      String   @default("COP") @db.VarChar(3)
+  /// Presupuesto base mensual del usuario
+  monthlyBudget Decimal  @default(0) @map("monthly_budget") @db.Decimal(14, 2)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  categories   Category[]
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@map("users")
+}
+
+model Category {
+  id        Int             @id @default(autoincrement())
+  userId    Int             @map("user_id")
+  name      String          @db.VarChar(60)
+  type      TransactionType
+  color     String          @default("#1976d2") @db.VarChar(7)
+  icon      String?         @db.VarChar(40)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budgets      Budget[]
+
+  // Un usuario no puede repetir el mismo nombre de categoría para el mismo tipo
+  @@unique([userId, name, type])
+  @@index([userId])
+  @@map("categories")
+}
+
+model Transaction {
+  id          Int             @id @default(autoincrement())
+  userId      Int             @map("user_id")
+  categoryId  Int             @map("category_id")
+  type        TransactionType
+  amount      Decimal         @db.Decimal(14, 2)
+  description String?         @db.VarChar(255)
+  date        DateTime        @db.Date
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Restrict: no se puede borrar una categoría que tiene movimientos
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([userId, date])
+  @@index([categoryId])
+  @@map("transactions")
+}
+
+model Budget {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  categoryId Int      @map("category_id")
+  year       Int
+  month      Int
+  amount     Decimal  @db.Decimal(14, 2)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  // Un solo presupuesto por categoría y mes
+  @@unique([categoryId, year, month])
+  @@index([userId, year, month])
+  @@map("budgets")
+}
