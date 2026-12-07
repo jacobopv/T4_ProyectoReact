@@ -19,7 +19,7 @@ describe('useApi', () => {
     act(() => result.current.reload());
     await waitFor(() => expect(result.current.data).toBe('ok'));
     expect(result.current.error).toBeNull();
-    expect(fetcher).toHaveBeenCalledTimes (2);
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it('vuelve a pedir los datos cuando cambian las dependencias', async () => {
