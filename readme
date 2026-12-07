@@ -12,24 +12,93 @@ Taller 4 – Desarrollo backend y frontend + DB + GitHub + Deploy.
 
 ## Stack
 - Frontend: React (Vite) + Material UI + PWA
-- Backend: Node.js + Express
-- Base de datos: PostgreSQL
+- Backend: Node.js + Express 5 + Prisma ORM + JWT + Zod + Swagger (OpenAPI 3)
+- Base de datos: PostgreSQL (Neon)
 - Despliegue: Vercel (frontend) y Render (backend)
 
 ## Estructura del repositorio
-- backend/  → API REST
-- frontend/ → aplicación React
+- `backend/` → API REST (arquitectura por módulos: `src/modules/auth`, `users`, `categories`, `transactions`, `budgets`)
+- `backend/prisma/` → modelo relacional (`schema.prisma`), migraciones y datos de demostración (`seed.js`)
+- `frontend/` → aplicación React (Feature-Based Architecture)
+- `docs/API.md` → documentación de los endpoints con ejemplos
+
+Reglas de integridad:
+- Al eliminar un usuario se eliminan en cascada sus categorías, transacciones y presupuestos.
+- No se puede eliminar una categoría con transacciones (`ON DELETE RESTRICT` → la API responde 409).
+- Un presupuesto por categoría y mes; solo para categorías de gasto.
 
 ## Flujo de trabajo (GitFlow)
-- main: versión estable / producción
-- develop: integración del trabajo del equipo
-- feature/*: una rama por tarea, se une a develop con Pull Request
+- `main`: versión estable / producción (1 commit por entrega)
+- `develop`: integración del trabajo del equipo
+- `feature/*`: una rama por tarea, se une a `develop` con Pull Request
 
 ## Instalación local
-Se completa en los siguientes commits.
+
+Requisitos: Node.js 20 o superior y una base PostgreSQL (Neon o local).
+
+### Backend
+```bash
+cd backend
+npm install
+npx prisma generate          # genera el cliente de Prisma
+cp .env.example .env         # y complete DATABASE_URL y JWT_SECRET
+npx prisma migrate deploy    # crea las tablas users, categories, transactions, budgets
+npm run db:seed              # opcional: usuario demo@finanzas.app / Demo12345
+npm run dev                  # http://localhost:3000  ·  Swagger: http://localhost:3000/api/docs
+npm test                     # pruebas automáticas (node:test + supertest)
+```
+
+### Frontend
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev                  # http://localhost:5173
+```
 
 ## Variables de entorno
-Se completa en los siguientes commits.
+
+### Backend (`backend/.env`)
+| Variable | Descripción | Ejemplo |
+|---|---|---|
+| `NODE_ENV` | `development`, `production` o `test` | `development` |
+| `PORT` | Puerto del servidor | `3000` |
+| `FRONTEND_URL` | Orígenes permitidos por CORS, separados por coma | `http://localhost:5173` |
+| `DATABASE_URL` | Cadena de conexión de PostgreSQL | `postgresql://usuario:clave@host/finanzas?sslmode=require` |
+| `JWT_SECRET` | Secreto para firmar los tokens (obligatorio en producción) | cadena aleatoria de 64+ caracteres |
+| `JWT_EXPIRES_IN` | Duración del token | `7d` |
+
+### Frontend (`frontend/.env`)
+| Variable | Descripción | Ejemplo |
+|---|---|---|
+| `VITE_API_URL` | URL base de la API | `http://localhost:3000/api` |
+
+## API REST (backend)
+
+Swagger interactivo en `/api/docs` (especificación JSON en `/api/docs.json`). Documentación con ejemplos en [`docs/API.md`](docs/API.md).
+
+| Método | Ruta | Descripción | Auth |
+|---|---|---|---|
+| POST | `/api/auth/register` | Registro (crea categorías iniciales) | – |
+| POST | `/api/auth/login` | Inicio de sesión → token JWT | – |
+| GET / PATCH / DELETE | `/api/users/me` | Perfil, moneda y presupuesto base | JWT |
+| PATCH | `/api/users/me/password` | Cambiar contraseña | JWT |
+| GET / POST | `/api/categories` | Listar (filtro `type`) / crear categorías | JWT |
+| GET / PUT / DELETE | `/api/categories/:id` | Ver / editar / eliminar categoría | JWT |
+| GET / POST | `/api/transactions` | Listar con filtros (`from`, `to`, `type`, `categoryId`, `q`, paginación) / crear | JWT |
+| GET | `/api/transactions/summary` | Resumen del mes para el dashboard | JWT |
+| GET / PUT / DELETE | `/api/transactions/:id` | Ver / editar / eliminar movimiento | JWT |
+| GET / POST | `/api/budgets` | Presupuestos del mes con alertas / crear | JWT |
+| GET / PUT / DELETE | `/api/budgets/:id` | Ver / cambiar monto / eliminar | JWT |
+| GET | `/api/health`, `/api/health/db` | Estado del servidor y de la BD | – |
+
+Errores: 400 (validación), 401 (sin token o token inválido), 404 (no existe o es de otro usuario), 409 (duplicado o integridad referencial), 500 (error interno). Formato: `{ "status": "error", "message": "...", "details": [...] }`.
+
+## Avances (commits)
+1. `chore(setup)`: inicialización, estructura Feature-Based, Material UI (tema claro/oscuro) y servidor Express con conexión a PostgreSQL.
+2. `feat(api)`: modelo relacional con Prisma (migraciones), CRUD de usuarios, categorías, transacciones y presupuestos, autenticación JWT y documentación Swagger.
+3. Pendiente: módulos frontend con Custom Hooks y dashboard.
+4. Pendiente: PWA, despliegue y paso a producción.
 
 ## Despliegue
 - Frontend (Vercel): pendiente
