@@ -1,6 +1,6 @@
 {
   "name": "backend",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "description": "API REST de Finanzas Personales (Express + Prisma + PostgreSQL)",
   "main": "src/server.js",
   "type": "module",
@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "build": "prisma generate && prisma migrate deploy",
     "test": "node --test --test-concurrency=1",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
