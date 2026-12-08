@@ -29,7 +29,7 @@ export const buildOpenApiSpec = (serverUrl = "/api") => ({
   openapi: "3.0.3",
   info: {
     title: "API Finanzas Personales",
-    version: "0.2.0",
+    version: "0.4.0",
     description:
       "API REST para administrar ingresos, gastos, categorías y presupuestos mensuales.\n\n" +
       "**Cómo probar:** 1) `POST /auth/register` o `POST /auth/login` → 2) copie el `token` → " +
