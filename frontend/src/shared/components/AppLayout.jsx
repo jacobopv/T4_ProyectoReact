@@ -28,6 +28,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import ThemeToggle from './ThemeToggle.jsx';
 import { useAuth } from '../../features/auth/index.js';
+import { InstallAppButton, OfflineBanner, PwaUpdatePrompt } from '../../features/pwa/index.js';
 
 const privateItems = [
   { label: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
@@ -88,6 +89,7 @@ export default function AppLayout() {
             ))}
           </Box>
 
+          <InstallAppButton />
           <ThemeToggle />
 
           {isAuthenticated && (
@@ -135,10 +137,14 @@ export default function AppLayout() {
           )}
         </Toolbar>
       </AppBar>
+      <OfflineBanner />
 
       <Container component="main" sx={{ py: 3 }}>
         <Outlet />
       </Container>
+
+      {/* PWA: avisos de "lista sin conexión" y de versión nueva */}
+      <PwaUpdatePrompt />
 
       {/* Menú inferior: solo en celulares (Mobile-First) */}
       <Paper

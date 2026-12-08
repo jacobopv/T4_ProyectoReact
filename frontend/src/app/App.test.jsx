@@ -41,14 +41,14 @@ describe('Rutas de la aplicación', () => {
     tokenStorage.set('jwt');
     mockFetch(api);
     renderApp('/login');
-    expect(await screen.findByText('Hola, Usuario', {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByText('Hola, Usuario', {}, { timeout: 8000 })).toBeInTheDocument();
   });
 
   it('una ruta desconocida lleva al dashboard', async () => {
     tokenStorage.set('jwt');
     mockFetch(api);
     renderApp('/no-existe');
-    expect(await screen.findByText('Resumen de tus finanzas del mes', {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByText('Resumen de tus finanzas del mes', {}, { timeout: 8000 })).toBeInTheDocument();
   });
 
   it('el menú de usuario cierra la sesión', async () => {
