@@ -3,8 +3,15 @@
 Aplicación web para administrar ingresos, egresos, categorías y presupuestos mensuales.
 Taller 4 – Desarrollo backend y frontend + DB + GitHub + Deploy.
 
-**Aplicación en línea:** https://t4-proyecto-react.vercel.app/
-**API:** https://t4-proyectoreact.onrender.com/api · Swagger: https://t4-proyectoreact.onrender.com/api/docs
+## Producción
+| | URL |
+|---|---|
+| Aplicación (Vercel, instalable como PWA) | https://t4-proyecto-react.vercel.app |
+| API (Render) | https://t4-proyectoreact.onrender.com/api |
+| Documentación Swagger | https://t4-proyectoreact.onrender.com/api/docs |
+
+Usuario de demostración: `demo@finanzas.app` / `Demo12345`.
+> El plan gratuito de Render apaga la API tras 15 minutos sin uso: la primera petición puede tardar hasta 1 minuto.
 
 ## Integrantes
 - Integrante 1 – Jacobo Paniagua
@@ -119,6 +126,7 @@ Con el seed cargado se puede entrar con `demo@finanzas.app` / `Demo12345`.
 | `features/transactions` | Listado con filtros, orden y paginación (`useTransactions`), formulario de ingreso/egreso |
 | `features/categories` | CRUD de categorías (`useCategories`) y presupuestos por mes con alertas (`useBudgets`) |
 | `features/dashboard` | KPIs del mes, dona de gastos, barras gasto vs. presupuesto y alertas (`useDashboard`) |
+| `features/pwa` | Botón *Instalar app* (`useInstallPrompt`), aviso sin conexión (`useOnlineStatus`) y aviso de versión nueva del Service Worker |
 | `shared/` | Cliente HTTP (`apiClient`), hooks genéricos (`useApi`, `useDebounce`), formato de moneda/fechas y componentes comunes |
 
 ## Variables de entorno
@@ -162,31 +170,30 @@ Errores: 400 (validación), 401 (sin token o token inválido), 404 (no existe o 
 ## Avances (commits)
 1. `chore(setup)`: inicialización, estructura Feature-Based, Material UI (tema claro/oscuro) y servidor Express con conexión a PostgreSQL.
 2. `feat(api)`: modelo relacional con Prisma (migraciones), CRUD de usuarios, categorías, transacciones y presupuestos, autenticación JWT y documentación Swagger.
-3. `feat(frontend)`: módulos de autenticación, movimientos, categorías/presupuestos y dashboard con Custom Hooks, vistas responsivas en Material UI, gráficos (MUI X Charts) pruebas con Vitest y primer despliegue en Vercel y Render.
-4. Pendiente: PWA (instalable y con Service Worker) y paso a producción.
+3. `feat(frontend)`: módulos de autenticación, movimientos, categorías/presupuestos y dashboard con Custom Hooks, vistas responsivas en Material UI, gráficos (MUI X Charts) y pruebas con Vitest.
+4. `feat(deploy)`: PWA (manifiesto, íconos y Service Worker con caché de recursos estáticos), despliegue del backend en Render y del frontend en Vercel, y paso a producción.
+
+## PWA (aplicación instalable)
+- Manifiesto `manifest.webmanifest` generado por `vite-plugin-pwa`: nombre, íconos (192, 512 y *maskable*), color `#2e7d32`, modo `standalone` y accesos directos.
+- Service Worker (`sw.js`, Workbox): guarda en caché los recursos estáticos (JS, CSS, HTML, íconos y fuentes), así la app abre aunque no haya conexión. Los datos de la API **no** se guardan en caché (son privados y deben estar al día).
+- Instalar: en Chrome/Edge (escritorio o Android) con el botón *Instalar app* de la barra superior; en iPhone, Safari → Compartir → *Agregar a pantalla de inicio*.
+- Los íconos salen de `frontend/public/logo.svg`: `npm run generate-pwa-assets`.
+- La PWA solo funciona con el build (`npm run build` + `npm run preview`, o en Vercel); en `npm run dev` no se registra el Service Worker.
 
 ## Despliegue
-
-| Parte | Plataforma | URL |
-|---|---|---|
-| Frontend | Vercel | https://t4-proyecto-react.vercel.app/ |
-| Backend (API) | Render | https://t4-proyectoreact.onrender.com/api |
-| Documentación Swagger | Render | https://t4-proyectoreact.onrender.com/api/docs |
-| Estado del servidor | Render | https://t4-proyectoreact.onrender.com/api/health |
-| Base de datos | Neon (PostgreSQL) | – |
-
-Usuario de prueba: `demo@finanzas.app` / `Demo12345`.
-
-> El backend usa el plan gratuito de Render: si no recibe peticiones por un rato se apaga y la primera respuesta puede tardar ~1 minuto.
-
 ### Backend en Render (Web Service)
-- Root Directory: `backend`
-- Build Command: `npm ci --include=dev && npx prisma generate && npx prisma migrate deploy`
-- Start Command: `npm start`
-- Health Check Path: `/api/health`
-- Variables: `NODE_ENV=production`, `NODE_VERSION=22`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `FRONTEND_URL=https://t4-proyecto-react.vercel.app,http://localhost:5173`
+| Campo | Valor |
+|---|---|
+| Root Directory | `backend` |
+| Build Command | `npm ci --include=dev && npm run build` (instala Prisma, lo genera y aplica migraciones) |
+| Start Command | `npm start` |
+| Health Check Path | `/api/health` |
+| Variables | `NODE_ENV=production`, `DATABASE_URL` (Neon, sin `-pooler`), `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `FRONTEND_URL=https://t4-proyecto-react.vercel.app` |
 
 ### Frontend en Vercel
-- Root Directory: `frontend` (Framework: Vite, salida `dist/`)
-- Variable: `VITE_API_URL=https://t4-proyectoreact.onrender.com/api` (tipo Config; tras cambiarla hay que hacer Redeploy)
-- `frontend/vercel.json` redirige todas las rutas a `index.html` para que recargar `/dashboard` no dé 404.
+| Campo | Valor |
+|---|---|
+| Root Directory | `frontend` (framework Vite; la configuración está en `frontend/vercel.json`) |
+| Variable | `VITE_API_URL=https://t4-proyectoreact.onrender.com/api` |
+
+`vercel.json` redirige todas las rutas a `index.html` (React Router) y evita que el navegador guarde en caché `sw.js`, para que las versiones nuevas lleguen a la app instalada.
